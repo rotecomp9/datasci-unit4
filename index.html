@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บทที่ 4: การทำข้อมูลให้เป็นภาพ และการสื่อสารด้วยข้อมูล</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- Custom CSS --- */
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #2c3e50;
+            background-image: linear-gradient(to top right, #2c3e50, #34495e);
+            color: #ecf0f1;
+        }
+
+        /* Glassmorphism Menu */
+        .glass-menu {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-menu button {
+            transition: all 0.3s ease;
+        }
+
+        .glass-menu button.active,
+        .glass-menu button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Content Card */
+        .content-card {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        /* Custom Button Styles */
+        .btn {
+            @apply px-6 py-2 rounded-lg font-semibold text-white transition-all duration-300 shadow-md;
+        }
+        .btn-mint {
+            @apply bg-[#a8e6cf] text-gray-800 hover:bg-opacity-80;
+        }
+        .btn-coral {
+            @apply bg-[#ff8a80] text-gray-800 hover:bg-opacity-80;
+        }
+        .btn-blue {
+            @apply bg-[#d4f0f0] text-gray-800 hover:bg-opacity-80;
+        }
+
+        /* Activity 2: Tap-to-place Styles */
+        .item-card {
+            transition: all 0.2s ease;
+        }
+        .item-card.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(168, 230, 207, 0.7);
+            border: 2px solid #a8e6cf;
+        }
+        .placement-zone {
+            border: 2px dashed #a8e6cf;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .placement-zone.correct {
+            border-color: #2ecc71;
+            background-color: rgba(46, 204, 113, 0.2);
+        }
+        .placement-zone.incorrect {
+            border-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8">
+
+    <!-- Header -->
+    <header class="text-center mb-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-white tracking-wide">บทที่ 4: การทำข้อมูลให้เป็นภาพ และการสื่อสารด้วยข้อมูล</h1>
+        <p class="text-lg text-gray-300 mt-2">สื่อการเรียนรู้แบบ Interactive</p>
+    </header>
+
+    <!-- Glassmorphism Menu -->
+    <nav class="glass-menu p-2 mb-8 w-full max-w-4xl">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <button id="btn-act1" class="menu-btn active flex items-center justify-center gap-2 p-3 rounded-lg text-sm sm:text-base">
+                <span class="material-icons">explore</span> กิจกรรมที่ 1
+            </button>
+            <button id="btn-act2" class="menu-btn flex items-center justify-center gap-2 p-3 rounded-lg text-sm sm:text-base">
+                <span class="material-icons">swap_horiz</span> กิจกรรมที่ 2
+            </button>
+            <button id="btn-act3" class="menu-btn flex items-center justify-center gap-2 p-3 rounded-lg text-sm sm:text-base">
+                <span class="material-icons">visibility_off</span> กิจกรรมที่ 3
+            </button>
+            <button id="btn-act4" class="menu-btn flex items-center justify-center gap-2 p-3 rounded-lg text-sm sm:text-base">
+                <span class="material-icons">auto_stories</span> กิจกรรมที่ 4
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="w-full max-w-4xl flex-grow">
+        <!-- Activity 1: สำรวจแผนภาพ -->
+        <div id="activity-1" class="activity-content content-card p-6 md:p-8">
+            <h2 class="text-2xl font-bold mb-4 text-[#a8e6cf]">กิจกรรมที่ 1: สำรวจแผนภาพ</h2>
+            <p class="mb-6 text-gray-300">จากข้อมูลจำนวนนักท่องเที่ยว (สมมติ) ปี พ.ศ. 2558 ลองเลือกประเภทแผนภูมิเพื่อแสดงผลข้อมูล และอ่านคำอธิบายด้านล่าง</p>
+            
+            <div class="mb-6">
+                <label for="chart-type-selector" class="block mb-2 text-sm font-medium text-gray-300">เลือกประเภทแผนภูมิ:</label>
+                <select id="chart-type-selector" class="w-full md:w-1/2 bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-[#a8e6cf] focus:border-[#a8e6cf] p-2.5">
+                    <option value="bar">แผนภูมิแท่ง</option>
+                    <option value="pie">แผนภูมิวงกลม</option>
+                    <option value="line">กราฟเส้น</option>
+                    <option value="doughnut">แผนภูมิโดนัท</option>
+                </select>
+            </div>
+
+            <div class="bg-white/90 p-4 rounded-lg mb-6">
+                <canvas id="activity1-chart"></canvas>
+            </div>
+
+            <div id="chart-description" class="mt-6 p-4 bg-gray-900/50 rounded-lg border-l-4 border-[#a8e6cf]">
+                <!-- Description will be injected here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Activity 2: จับคู่แผนภาพ (Tap-to-place version) -->
+        <div id="activity-2" class="activity-content content-card p-6 md:p-8 hidden">
+            <h2 class="text-2xl font-bold mb-4 text-[#a8e6cf]">กิจกรรมที่ 2: จับคู่แผนภาพ</h2>
+            <p class="mb-6 text-gray-300">แตะ "ชนิดของแผนภาพ" เพื่อเลือก แล้วแตะ "จุดประสงค์" เพื่อวาง</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Selectable Items -->
+                <div class="flex flex-col gap-4">
+                    <h3 class="text-lg font-semibold text-center">ชนิดของแผนภาพ (แตะเพื่อเลือก)</h3>
+                    <div id="item-container" class="space-y-3 p-2 bg-gray-900/30 rounded-lg min-h-[260px] cursor-pointer">
+                        <div class="item-card p-4 bg-sky-800/70 hover:bg-sky-700/80 rounded-lg shadow-md text-center cursor-pointer" data-type="change">กราฟเส้น</div>
+                        <div class="item-card p-4 bg-teal-800/70 hover:bg-teal-700/80 rounded-lg shadow-md text-center cursor-pointer" data-type="relationship">แผนภาพการกระจาย</div>
+                        <div class="item-card p-4 bg-rose-800/70 hover:bg-rose-700/80 rounded-lg shadow-md text-center cursor-pointer" data-type="proportion">แผนภูมิวงกลม</div>
+                        <div class="item-card p-4 bg-amber-800/70 hover:bg-amber-700/80 rounded-lg shadow-md text-center cursor-pointer" data-type="comparison">แผนภูมิแท่ง</div>
+                    </div>
+                </div>
+
+                <!-- Placement Zones -->
+                <div class="flex flex-col gap-4">
+                    <h3 class="text-lg font-semibold text-center">จุดประสงค์ของการนำเสนอ (แตะเพื่อวาง)</h3>
+                    <div id="placement-container" class="space-y-3">
+                        <div class="placement-zone p-4 min-h-[60px] rounded-lg flex items-center justify-center text-gray-400 cursor-pointer" data-target="comparison">เปรียบเทียบปริมาณ</div>
+                        <div class="placement-zone p-4 min-h-[60px] rounded-lg flex items-center justify-center text-gray-400 cursor-pointer" data-target="proportion">แสดงสัดส่วนข้อมูล</div>
+                        <div class="placement-zone p-4 min-h-[60px] rounded-lg flex items-center justify-center text-gray-400 cursor-pointer" data-target="relationship">แสดงความสัมพันธ์ระหว่าง 2 ตัวแปร</div>
+                        <div class="placement-zone p-4 min-h-[60px] rounded-lg flex items-center justify-center text-gray-400 cursor-pointer" data-target="change">แสดงการเปลี่ยนแปลงตามเวลา</div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-8 flex justify-center items-center gap-4">
+                <button id="reset-act2" class="px-8 py-3 rounded-lg font-bold text-white transition-all duration-300 shadow-lg text-base bg-rose-600 hover:bg-rose-700 transform hover:scale-105">เริ่มใหม่</button>
+                <button id="check-act2" class="px-8 py-3 rounded-lg font-bold text-white transition-all duration-300 shadow-lg text-base bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-60 transform hover:scale-105" disabled>ตรวจคำตอบ</button>
+            </div>
+        </div>
+
+        <!-- Activity 3: อะไรซ่อนอยู่? -->
+        <div id="activity-3" class="activity-content content-card p-6 md:p-8 hidden">
+            <h2 class="text-2xl font-bold mb-4 text-[#a8e6cf]">กิจกรรมที่ 3: อะไรซ่อนอยู่?</h2>
+            <p class="mb-6 text-gray-300">พิจารณาแผนภูมิแท่ง 2 รูปที่แสดงข้อมูลเดียวกัน แล้วตอบคำถาม</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-6">
+                <div class="bg-white/90 p-4 rounded-lg">
+                    <h3 class="text-center text-gray-800 font-semibold mb-2">แผนภูมิ A</h3>
+                    <canvas id="activity3-chart-a"></canvas>
+                </div>
+                <div class="bg-white/90 p-4 rounded-lg">
+                     <h3 class="text-center text-gray-800 font-semibold mb-2">แผนภูมิ B</h3>
+                    <canvas id="activity3-chart-b"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-600">
+                <h3 class="text-lg font-semibold mb-3">คำถาม</h3>
+                <p class="mb-4 text-gray-300">แผนภูมิใดที่อาจทำให้เกิดการตีความคลาดเคลื่อนได้ <strong class="text-[#ff8a80]">เพราะเหตุใด?</strong></p>
+                <div id="act3-answers" class="flex flex-col space-y-3">
+                    <button class="btn btn-blue text-left" data-answer="A">แผนภูมิ A เพราะใช้สีไม่น่าสนใจ</button>
+                    <button class="btn btn-blue text-left" data-answer="B">แผนภูมิ B เพราะแกน Y ไม่ได้เริ่มต้นที่ 0 ทำให้ความแตกต่างดูเกินจริง</button>
+                    <button class="btn btn-blue text-left" data-answer="C">ทั้งสองแผนภูมิ เพราะเป็นข้อมูลสมมติ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity 4: ลองสร้างเรื่องราว -->
+        <div id="activity-4" class="activity-content content-card p-6 md:p-8 hidden">
+             <h2 class="text-2xl font-bold mb-4 text-[#a8e6cf]">กิจกรรมที่ 4: ลองสร้างเรื่องราว</h2>
+            <p class="mb-6 text-gray-300">คุณเป็นเจ้าของร้านไอศกรีม และมีข้อมูลยอดขาย 3 เดือนดังนี้</p>
+            
+            <!-- Data Table -->
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full text-sm text-left text-gray-300">
+                    <thead class="text-xs text-white uppercase bg-gray-700/50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">รสชาติ</th>
+                            <th scope="col" class="px-6 py-3 text-center">มกราคม</th>
+                            <th scope="col" class="px-6 py-3 text-center">กุมภาพันธ์</th>
+                            <th scope="col" class="px-6 py-3 text-center">มีนาคม</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">วานิลลา</th>
+                            <td class="px-6 py-4 text-center">100</td>
+                            <td class="px-6 py-4 text-center">110</td>
+                            <td class="px-6 py-4 text-center">105</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">ช็อกโกแลต</th>
+                            <td class="px-6 py-4 text-center">80</td>
+                            <td class="px-6 py-4 text-center">100</td>
+                            <td class="px-6 py-4 text-center">130</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <th scope="row" class="px-6 py-4 font-medium whitespace-nowrap">สตรอว์เบอร์รี</th>
+                            <td class="px-6 py-4 text-center">120</td>
+                            <td class="px-6 py-4 text-center">115</td>
+                            <td class="px-6 py-4 text-center">110</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-600">
+                <h3 class="text-lg font-semibold mb-3">โจทย์ของคุณ</h3>
+                <p class="mb-4 text-gray-300">ต้องการนำเสนอข้อมูลเพื่อตอบคำถามว่า <strong class="text-[#ff8a80]">'รสชาติใดมียอดขายเติบโตขึ้นอย่างต่อเนื่องที่สุดตลอด 3 เดือน'</strong> คุณควรเลือกใช้แผนภาพชนิดใดเพื่อเล่าเรื่องนี้ได้ดีที่สุด?</p>
+                <div id="act4-answers" class="flex flex-wrap gap-3">
+                    <button class="btn btn-blue" data-answer="แผนภูมิวงกลม">แผนภูมิวงกลม</button>
+                    <button class="btn btn-blue" data-answer="แผนภูมิแท่ง">แผนภูมิแท่ง</button>
+                    <button class="btn btn-blue" data-answer="กราฟเส้น">กราฟเส้น</button>
+                    <button class="btn btn-blue" data-answer="แผนภาพการกระจาย">แผนภาพการกระจาย</button>
+                </div>
+            </div>
+            
+            <div id="act4-result" class="hidden mt-8">
+                <div class="bg-white/90 p-4 rounded-lg mb-4">
+                    <canvas id="activity4-chart"></canvas>
+                </div>
+                <p id="act4-story" class="text-center text-lg text-[#a8e6cf] p-4 bg-gray-900/50 rounded-lg"></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-gray-400 text-sm mt-8">
+        <p>© 2025 Power AI โรงเรียนน้ำพองศึกษา :By krurote</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Global Variables & Config ---
+        const activityContents = document.querySelectorAll('.activity-content');
+        const menuButtons = document.querySelectorAll('.menu-btn');
+        let currentChart1 = null;
+        let currentChart3a = null;
+        let currentChart3b = null;
+        let currentChart4 = null;
+        
+        const chartColors = {
+            mint: 'rgba(168, 230, 207, 0.8)',
+            coral: 'rgba(255, 138, 128, 0.8)',
+            lightBlue: 'rgba(212, 240, 240, 0.8)',
+            yellow: 'rgba(255, 224, 130, 0.8)',
+            purple: 'rgba(205, 180, 219, 0.8)',
+        };
+        const chartBorderColors = {
+            mint: 'rgb(168, 230, 207)',
+            coral: 'rgb(255, 138, 128)',
+            lightBlue: 'rgb(212, 240, 240)',
+            yellow: 'rgb(255, 224, 130)',
+            purple: 'rgb(205, 180, 219)',
+        };
+
+        // --- Navigation Logic ---
+        function showActivity(id) {
+            activityContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            menuButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(`btn-act${id.split('-')[1]}`).classList.add('active');
+        }
+
+        menuButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const activityId = `activity-${button.id.slice(-1)}`;
+                showActivity(activityId);
+            });
+        });
+
+        // --- Activity 1: Explore Charts ---
+        const act1Data = {
+            labels: ['ภาคเหนือ', 'ภาคตะวันออกเฉียงเหนือ', 'ภาคกลาง', 'ภาคใต้', 'ภาคตะวันออก'],
+            datasets: [{
+                label: 'จำนวนนักท่องเที่ยว (ล้านคน)',
+                data: [3.5, 2.8, 5.2, 4.5, 3.0],
+                backgroundColor: Object.values(chartColors),
+                borderColor: Object.values(chartBorderColors),
+                borderWidth: 1
+            }]
+        };
+
+        const descriptions = {
+            bar: "<strong>แผนภูมิแท่ง (Bar Chart):</strong> เหมาะสำหรับการ<strong>เปรียบเทียบปริมาณ</strong>ของข้อมูลในแต่ละหมวดหมู่ ทำให้เห็นความแตกต่างของข้อมูลได้อย่างชัดเจน เช่น การเปรียบเทียบยอดขายรายสาขา หรือจำนวนนักท่องเที่ยวในแต่ละภูมิภาค",
+            pie: "<strong>แผนภูมิวงกลม (Pie Chart):</strong> เหมาะที่สุดสำหรับการแสดง<strong>สัดส่วนหรือเปอร์เซ็นต์</strong>ของข้อมูลเทียบกับทั้งหมด ทำให้เห็นว่าแต่ละส่วนประกอบมีความสำคัญมากน้อยเพียงใดเมื่อเทียบกับภาพรวมทั้งหมด",
+            line: "<strong>กราฟเส้น (Line Chart):</strong> เหมาะสำหรับการแสดง<strong>แนวโน้มหรือการเปลี่ยนแปลง</strong>ของข้อมูลตามลำดับเวลา ทำให้เห็นการเติบโต การลดลง หรือความผันผวนของข้อมูลได้อย่างต่อเนื่อง",
+            doughnut: "<strong>แผนภูมิโดนัท (Doughnut Chart):</strong> มีลักษณะและการใช้งานคล้ายกับแผนภูมิวงกลม คือใช้แสดง<strong>สัดส่วนของข้อมูล</strong> แต่มีพื้นที่ตรงกลางว่าง ทำให้สามารถใส่ข้อมูลเพิ่มเติมหรือไอคอนเพื่อความสวยงามได้"
+        };
+
+        function updateChartDescription(type) {
+            document.getElementById('chart-description').innerHTML = descriptions[type];
+        }
+
+        function createOrUpdateChart1(type) {
+            const ctx = document.getElementById('activity1-chart').getContext('2d');
+            if (currentChart1) {
+                currentChart1.destroy();
+            }
+            currentChart1 = new Chart(ctx, {
+                type: type,
+                data: act1Data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#333' } },
+                        title: { display: true, text: 'จำนวนนักท่องเที่ยวรายภูมิภาค ปี 2558', color: '#333', font: { size: 16, family: 'Prompt' } }
+                    },
+                    scales: (type === 'bar' || type === 'line') ? {
+                        y: { beginAtZero: true, ticks: { color: '#333' } },
+                        x: { ticks: { color: '#333' } }
+                    } : {}
+                }
+            });
+            updateChartDescription(type);
+        }
+
+        document.getElementById('chart-type-selector').addEventListener('change', (e) => {
+            createOrUpdateChart1(e.target.value);
+        });
+        
+        // --- Activity 2: Tap to Place (Revised Logic) ---
+        const activity2 = document.getElementById('activity-2');
+        const itemContainer = document.getElementById('item-container');
+        const placementContainer = document.getElementById('placement-container');
+        const checkBtnAct2 = document.getElementById('check-act2');
+        const resetBtnAct2 = document.getElementById('reset-act2');
+        let selectedItem = null;
+
+        function resetActivity2() {
+            placementContainer.querySelectorAll('.placement-zone').forEach(zone => {
+                if (zone.children.length > 0) {
+                    itemContainer.appendChild(zone.children[0]);
+                }
+                zone.classList.remove('correct', 'incorrect');
+                zone.innerHTML = zone.dataset.placeholder;
+            });
+            if (selectedItem) {
+                selectedItem.classList.remove('selected');
+                selectedItem = null;
+            }
+            checkBtnAct2.disabled = true;
+            activity2.querySelectorAll('.item-card, .placement-zone, #item-container').forEach(el => el.style.pointerEvents = 'auto');
+        }
+
+        placementContainer.querySelectorAll('.placement-zone').forEach(zone => {
+            zone.dataset.placeholder = zone.textContent;
+        });
+
+        activity2.addEventListener('click', (e) => {
+            const clickedCard = e.target.closest('.item-card');
+            const clickedZone = e.target.closest('.placement-zone');
+            const clickedItemContainer = e.target.closest('#item-container');
+
+            // --- Case 1: Clicked on an item card ---
+            if (clickedCard) {
+                if (clickedCard.classList.contains('selected')) {
+                    clickedCard.classList.remove('selected');
+                    selectedItem = null;
+                } else {
+                    if (selectedItem) {
+                        selectedItem.classList.remove('selected');
+                    }
+                    clickedCard.classList.add('selected');
+                    selectedItem = clickedCard;
+                }
+            }
+            // --- Case 2: Clicked on a placement zone ---
+            else if (clickedZone) {
+                if (selectedItem) {
+                    const originParent = selectedItem.parentElement;
+
+                    if (clickedZone.children.length > 0) {
+                        itemContainer.appendChild(clickedZone.children[0]);
+                    }
+                    
+                    clickedZone.innerHTML = ''; 
+                    clickedZone.appendChild(selectedItem);
+                    
+                    if (originParent && originParent.classList.contains('placement-zone')) {
+                        originParent.innerHTML = originParent.dataset.placeholder;
+                    }
+
+                    selectedItem.classList.remove('selected');
+                    selectedItem = null;
+                }
+            }
+             // --- Case 3: Clicked on the item container (to put an item back) ---
+            else if (clickedItemContainer) {
+                if (selectedItem) {
+                    const originParent = selectedItem.parentElement;
+                    itemContainer.appendChild(selectedItem);
+                    if (originParent && originParent.classList.contains('placement-zone')) {
+                        originParent.innerHTML = originParent.dataset.placeholder;
+                    }
+                    selectedItem.classList.remove('selected');
+                    selectedItem = null;
+                }
+            }
+
+            const filledZones = Array.from(placementContainer.querySelectorAll('.placement-zone')).filter(z => z.children.length > 0).length;
+            checkBtnAct2.disabled = filledZones !== 4;
+        });
+
+        checkBtnAct2.addEventListener('click', () => {
+            let score = 0;
+            placementContainer.querySelectorAll('.placement-zone').forEach(zone => {
+                const item = zone.children[0];
+                if (item) {
+                    if (item.dataset.type === zone.dataset.target) {
+                        score++;
+                        zone.classList.add('correct');
+                        zone.classList.remove('incorrect');
+                    } else {
+                        zone.classList.add('incorrect');
+                        zone.classList.remove('correct');
+                    }
+                }
+            });
+
+            activity2.querySelectorAll('.item-card, .placement-zone, #item-container').forEach(el => el.style.pointerEvents = 'none');
+            
+            Swal.fire({
+                title: `ผลการตรวจ: ${score} / 4 คะแนน`,
+                html: `คุณตอบได้ถูกต้อง ${score} ข้อ! <br><br><b>เฉลยที่ถูกต้อง:</b><ul class="text-left list-disc list-inside mt-2"><li><b>แผนภูมิวงกลม:</b> แสดงสัดส่วน</li><li><b>แผนภูมิแท่ง:</b> เปรียบเทียบปริมาณ</li><li><b>กราฟเส้น:</b> แสดงการเปลี่ยนแปลงตามเวลา</li><li><b>แผนภาพการกระจาย:</b> แสดงความสัมพันธ์</li></ul>`,
+                icon: score === 4 ? 'success' : 'info',
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#a8e6cf'
+            });
+        });
+
+        resetBtnAct2.addEventListener('click', resetActivity2);
+
+
+        // --- Activity 3: What's Hidden? ---
+        const act3Data = {
+            labels: ['สินค้า A', 'สินค้า B'],
+            datasets: [{
+                label: 'คะแนนความพึงพอใจ',
+                data: [92, 98],
+                backgroundColor: [chartColors.mint, chartColors.coral],
+                borderColor: [chartBorderColors.mint, chartBorderColors.coral],
+                borderWidth: 1
+            }]
+        };
+
+        function createChart3() {
+            const ctxA = document.getElementById('activity3-chart-a').getContext('2d');
+            const ctxB = document.getElementById('activity3-chart-b').getContext('2d');
+            
+            if(currentChart3a) currentChart3a.destroy();
+            currentChart3a = new Chart(ctxA, { type: 'bar', data: act3Data, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { color: '#333' } }, x: { ticks: { color: '#333' } } } } });
+
+            if(currentChart3b) currentChart3b.destroy();
+            currentChart3b = new Chart(ctxB, { type: 'bar', data: act3Data, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 90, max: 100, ticks: { color: '#333' } }, x: { ticks: { color: '#333' } } } } });
+        }
+
+        document.getElementById('act3-answers').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const answer = e.target.dataset.answer;
+                if (answer === 'B') {
+                    Swal.fire({ icon: 'success', title: 'ถูกต้อง!', text: 'แผนภูมิ B อาจทำให้เข้าใจผิดได้ เพราะการที่แกน Y ไม่เริ่มที่ 0 ทำให้ความแตกต่างระหว่างแท่งดูมีขนาดใหญ่กว่าความเป็นจริง ซึ่งเป็นการบิดเบือนการรับรู้ของผู้ดู', confirmButtonText: 'เข้าใจแล้ว', confirmButtonColor: '#a8e6cf' });
+                } else {
+                     Swal.fire({ icon: 'error', title: 'ยังไม่ถูกต้อง', text: 'ลองสังเกตที่ "แกน Y" ของแผนภูมิ B ดูดีๆ นะครับ ว่ามีอะไรผิดปกติไป', confirmButtonText: 'ลองใหม่', confirmButtonColor: '#ff8a80' });
+                }
+            }
+        });
+
+        // --- Activity 4: Try Storytelling ---
+        const act4Data = {
+            labels: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม'],
+            datasets: [ { label: 'วานิลลา', data: [100, 110, 105], borderColor: chartBorderColors.yellow, backgroundColor: chartColors.yellow, tension: 0.1 }, { label: 'ช็อกโกแลต', data: [80, 100, 130], borderColor: chartBorderColors.coral, backgroundColor: chartColors.coral, tension: 0.1 }, { label: 'สตรอว์เบอร์รี', data: [120, 115, 110], borderColor: chartBorderColors.purple, backgroundColor: chartColors.purple, tension: 0.1 } ]
+        };
+        
+        function createChart4() {
+            const ctx = document.getElementById('activity4-chart').getContext('2d');
+            if(currentChart4) currentChart4.destroy();
+            currentChart4 = new Chart(ctx, { type: 'line', data: act4Data, options: { responsive: true, plugins: { legend: { position: 'top', labels: { color: '#333' } }, title: { display: true, text: 'ยอดขายไอศกรีม 3 เดือน', color: '#333', font: { size: 16, family: 'Prompt' } } }, scales: { y: { beginAtZero: false, ticks: { color: '#333' } }, x: { ticks: { color: '#333' } } } } });
+        }
+
+        document.getElementById('act4-answers').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const answer = e.target.dataset.answer;
+                const resultDiv = document.getElementById('act4-result');
+                const storyP = document.getElementById('act4-story');
+
+                if (answer === 'กราฟเส้น') {
+                    Swal.fire({ icon: 'success', title: 'ถูกต้อง!', text: 'กราฟเส้น (Line Chart) เหมาะที่สุดสำหรับการแสดงแนวโน้มหรือการเปลี่ยนแปลงของข้อมูลตามช่วงเวลา', confirmButtonText: 'ดูผลลัพธ์', confirmButtonColor: '#a8e6cf' }).then(() => {
+                        createChart4();
+                        storyP.textContent = "จากกราฟจะเห็นได้ว่ารสช็อกโกแลตมีการเติบโตอย่างต่อเนื่องและชัดเจนที่สุด";
+                        resultDiv.classList.remove('hidden');
+                    });
+                } else {
+                    resultDiv.classList.add('hidden');
+                    let reason = '';
+                    if (answer === 'แผนภูมิวงกลม') { reason = 'เหมาะกับการแสดงสัดส่วน ณ เวลาใดเวลาหนึ่ง ไม่ใช่การเปลี่ยนแปลง'; } 
+                    else if (answer === 'แผนภูมิแท่ง') { reason = 'ใช้เปรียบเทียบปริมาณได้ดี แต่อาจไม่เห็นแนวโน้มการเติบโตต่อเนื่องชัดเท่ากราฟเส้น'; } 
+                    else { reason = 'ใช้แสดงความสัมพันธ์ระหว่างข้อมูล 2 ชุด ไม่ใช่แนวโน้มตามเวลา'; }
+                    Swal.fire({ icon: 'error', title: 'ยังไม่เหมาะสมที่สุด', text: `ลองพิจารณาใหม่นะ ${answer} ${reason}`, confirmButtonText: 'โอเค', confirmButtonColor: '#ff8a80' });
+                }
+            }
+        });
+
+        // --- Initial Load ---
+        showActivity('activity-1');
+        createOrUpdateChart1('bar');
+        createChart3();
+    });
+    </script>
+</body>
+</html>
